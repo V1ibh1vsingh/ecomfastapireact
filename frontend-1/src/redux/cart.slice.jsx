@@ -16,15 +16,20 @@ const cartSlice = createSlice({
 
       const existingItem = state.cartItems.find((item) => item.id === id);
 
+      const clampedQty = Math.max(1, Math.min(quantity, countInStock || quantity));
+
       if (existingItem) {
-        existingItem.quantity += quantity;
+        existingItem.quantity = Math.max(
+          1,
+          Math.min(existingItem.quantity + clampedQty, existingItem.countInStock || existingItem.quantity + clampedQty)
+        );
       } else {
         state.cartItems.push({
           name,
           id,
           price,
           countInStock,
-          quantity,
+          quantity: clampedQty,
         });
       }
     },
@@ -34,7 +39,8 @@ const cartSlice = createSlice({
       const item = state.cartItems.find((item) => item.id === id);
 
       if (item) {
-        item.quantity = quantity;
+        const q = Number(quantity) || 1;
+        item.quantity = Math.max(1, Math.min(q, item.countInStock || q));
       }
     },
 
@@ -42,10 +48,14 @@ const cartSlice = createSlice({
       const { id } = action.payload;
       state.cartItems = state.cartItems.filter((item) => item.id !== id);
     },
+
+    clearCart: (state) => {
+      state.cartItems = [];
+    },
   },
 });
 
-export const { addItemToCart, updateCartQuantity, removeFromCart } =
+export const { addItemToCart, updateCartQuantity, removeFromCart, clearCart } =
   cartSlice.actions;
 
 export default cartSlice.reducer;

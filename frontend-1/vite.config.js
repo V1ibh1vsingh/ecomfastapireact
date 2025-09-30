@@ -14,4 +14,10 @@ export default defineConfig({
     port: 3000,
   },
   plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: 'src/setupTests.js',
+    globals: true,
+    css: true,
+  },
 });

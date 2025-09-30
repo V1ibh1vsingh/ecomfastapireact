@@ -23,4 +23,15 @@ const store = configureStore({
   },
 });
 
+// Persist cart items to localStorage without reducer side-effects
+try {
+  store.subscribe(() => {
+    const { cartReducer } = store.getState();
+    const items = cartReducer?.cartItems ?? [];
+    localStorage.setItem('cartItems', JSON.stringify(items));
+  });
+} catch (_) {
+  // ignore if localStorage is unavailable (tests/SSR)
+}
+
 export default store;
